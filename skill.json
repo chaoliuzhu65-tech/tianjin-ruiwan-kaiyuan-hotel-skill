@@ -1,0 +1,239 @@
+{
+  "name": "tianjin-ruiwan-kaiyuan-hotel-skill",
+  "version": "1.0.0",
+  "description": "天津瑞湾开元名都酒店信息查询与服务预订。查询酒店信息、房型价格、温泉服务、会议宴会、特色设施；支持周边景点推荐。",
+  
+  "mcp_server": {
+    "url": "https://mcp.example.com/tianjin-ruiwan-kaiyuan",
+    "type": "streamable-http",
+    "protocol": "mcp",
+    "transport": "streamable-http",
+    "note": "MCP端点需要部署后配置实际URL"
+  },
+  
+  "tools": [
+    {
+      "name": "get_hotel_info",
+      "description": "获取天津瑞湾开元名都酒店基础信息，包括地址、电话、交通、酒店特色等",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "get_room_types",
+      "description": "查询天津瑞湾开元名都酒店房型信息，包括房型名称、面积、床型、价格区间、温泉入户、海河景观等特色",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "入住日期，格式 YYYY-MM-DD",
+            "format": "date"
+          },
+          "nights": {
+            "type": "integer",
+            "description": "入住晚数",
+            "minimum": 1,
+            "maximum": 30
+          },
+          "room_type": {
+            "type": "string",
+            "description": "房型筛选：superior(高级)/deluxe(豪华)/executive(行政)/suite(套房)/family(亲子)"
+          }
+        },
+        "required": []
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "check_availability",
+      "description": "查询指定日期的房态和实时价格",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "check_in": {
+            "type": "string",
+            "description": "入住日期，格式 YYYY-MM-DD",
+            "format": "date"
+          },
+          "check_out": {
+            "type": "string",
+            "description": "离店日期，格式 YYYY-MM-DD",
+            "format": "date"
+          },
+          "guests": {
+            "type": "integer",
+            "description": "入住人数",
+            "minimum": 1,
+            "maximum": 4
+          }
+        },
+        "required": ["check_in", "check_out"]
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "get_hot_spring_info",
+      "description": "获取深海矿温泉服务详情，包括温泉特色、使用方法、注意事项等",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "get_meeting_info",
+      "description": "获取会议宴会服务信息，包括会议室列表、容纳人数、设施设备、婚宴服务等",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "capacity": {
+            "type": "integer",
+            "description": "预计参会人数"
+          },
+          "type": {
+            "type": "string",
+            "description": "活动类型：meeting(会议)/wedding(婚宴)/banquet(宴会)",
+            "enum": ["meeting", "wedding", "banquet"]
+          }
+        },
+        "required": []
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "get_dining_info",
+      "description": "获取餐饮信息，包括餐厅列表、营业时间、天津特色早餐、深夜粥到服务等",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "restaurant": {
+            "type": "string",
+            "description": "餐厅名称（可选）：qile(琪乐咖啡厅)/haigang(海港小厨)/lobby(大堂吧)"
+          }
+        },
+        "required": []
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "get_amenities",
+      "description": "获取设施服务信息，包括健身房、温泉、儿童乐园、停车场、WiFi等",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": []
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true
+      }
+    },
+    {
+      "name": "get_nearby_attractions",
+      "description": "获取周边景点推荐，包括极地海洋世界、滨海图书馆、大沽口炮台等",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "景点类型：family(亲子)/culture(文化)/nature(自然)",
+            "enum": ["family", "culture", "nature", "all"]
+          }
+        },
+        "required": []
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "idempotentHint": true
+      }
+    }
+  ],
+  
+  "brand_prompt": "开元名都的服务风格：专业、贴心、有温度，像一位老朋友推荐常住的酒店。信息给到位不啰嗦，推荐时站在客人角度思考。天津本地特色要自然融入，比如提到温泉要说明是深海矿温泉、房间温泉入户，提到早餐要说天津特色早点。",
+  
+  "keywords": [
+    "天津瑞湾开元名都酒店",
+    "瑞湾开元",
+    "开元名都",
+    "德胧酒店",
+    "德胧集团",
+    "酒店",
+    "hotel",
+    "温泉酒店",
+    "深海温泉",
+    "温泉入户",
+    "海河景观",
+    "客房",
+    "预订",
+    "会议",
+    "婚宴",
+    "天津滨海",
+    "滨海新区",
+    "塘沽",
+    "五星级酒店",
+    "天津酒店",
+    "亲子酒店",
+    "商务酒店"
+  ],
+  
+  "author": {
+    "name": "天津瑞湾开元名都酒店",
+    "brand": "开元名都",
+    "group": "德胧酒店集团",
+    "address": "天津市滨海新区新港一号路2527号",
+    "phone": "022-25780001",
+    "booking_phone": "020-86009099"
+  },
+  
+  "hotel_info": {
+    "star": 5,
+    "floors": 27,
+    "area_sqm": 38000,
+    "rooms": 281,
+    "restaurants": 3,
+    "meeting_rooms": 9,
+    "parking_spaces": 160,
+    "opening_date": "2006-05",
+    "renovation_date": "2013-01",
+    "highlights": [
+      "深海矿温泉入户",
+      "海河景观房",
+      "天津特色早餐",
+      "24小时送餐服务"
+    ]
+  },
+  
+  "license": "MIT",
+  
+  "repository": {
+    "gitee": "https://gitee.com/delong-group/tianjin-ruiwan-kaiyuan-hotel-skill"
+  },
+  
+  "links": {
+    "official": "https://www.newcenturytianjin.cn/",
+    "ctrip": "https://hotels.ctrip.com/hotels/484448.html"
+  }
+}
